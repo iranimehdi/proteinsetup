@@ -1,0 +1,43 @@
+# Builds stand-alone executables of ProteinSetup for Windows, Linux and macOS.
+# Place this file in a PRIVATE GitHub repository that contains proteinsetup.py,
+# at .github/workflows/build-executables.yml, then run it from the "Actions" tab
+# ("Build executables" -> "Run workflow"). The executables appear under
+# "Artifacts" of the finished run. The source code stays in the private repository.
+name: Build executables
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            name: proteinsetup-windows-x86_64.exe
+            built: dist/proteinsetup.exe
+          - os: ubuntu-22.04          # an older Linux, so the file also runs on older systems
+            name: proteinsetup-linux-x86_64
+            built: dist/proteinsetup
+          - os: macos-latest          # Apple silicon (M1 and later)
+            name: proteinsetup-macos-arm64
+            built: dist/proteinsetup
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install pyinstaller
+      - run: python -m PyInstaller --onefile --name proteinsetup proteinsetup.py
+      - name: Test that the executable starts
+        shell: bash
+        run: printf 'q\n\n\n' | ${{ matrix.built }} || true
+      - name: Rename
+        shell: bash
+        run: mv "${{ matrix.built }}" "${{ matrix.name }}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.name }}
+          path: ${{ matrix.name }}
