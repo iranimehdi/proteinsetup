@@ -1,5 +1,3 @@
-<p align="center"><img src="proteinsetup-logo.png" alt="Protein Setup: PDB Analysis Suite" width="600"></p>
-
 # Protein Setup: PDB Analysis Suite
 
 <p align="center"><em>Version 01.59 (2026-12-25)</em></p>
